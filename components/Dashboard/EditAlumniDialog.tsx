@@ -1,240 +1,391 @@
-// components/dashboard/EditAlumniDialog.tsx
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-    DialogFooter,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AlumniData } from '@/lib/types';
+import { AlumniData, GENDER_OPTIONS } from '@/lib/types';
 import { Icon } from '@/components/ui/icon';
-import { motion, AnimatePresence } from 'framer-motion';
 
 interface EditAlumniDialogProps {
-    isOpen: boolean;
-    onOpenChange: (open: boolean) => void;
-    alumni: (AlumniData & { id: string }) | null;
-    onSave: (id: string, data: Partial<AlumniData>) => Promise<void>;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  alumni: (AlumniData & { id: string }) | null;
+  onSave: (id: string, data: Partial<AlumniData>) => Promise<void>;
 }
 
 const EditAlumniDialog: React.FC<EditAlumniDialogProps> = ({
-    isOpen,
-    onOpenChange,
-    alumni,
-    onSave,
+  isOpen,
+  onOpenChange,
+  alumni,
+  onSave,
 }) => {
-    const [formData, setFormData] = useState<Partial<AlumniData>>({});
-    const [loading, setLoading] = useState(false);
-    const [activeTab, setActiveTab] = useState('personal');
+  const [formData, setFormData] = useState<Partial<AlumniData>>({});
+  const [loading, setLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState('personal');
 
-    useEffect(() => {
-        if (alumni) {
-            setFormData(alumni);
-        }
-    }, [alumni, isOpen]);
+  useEffect(() => {
+    if (alumni) {
+      const { id: _ignored, ...rest } = alumni;
+      setFormData(rest);
+    }
+  }, [alumni, isOpen]);
 
-    const handleChange = (field: keyof AlumniData, value: string | string[]) => {
-        setFormData((prev) => ({ ...prev, [field]: value }));
-    };
+  const handleChange = (field: keyof AlumniData, value: string | string[]) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
 
-    const handleArrayChange = (field: keyof AlumniData, value: string) => {
-        const arrayValue = value.split(',').map(s => s.trim()).filter(Boolean);
-        setFormData((prev) => ({ ...prev, [field]: arrayValue }));
-    };
+  const inputValue = (val: any) => {
+    if (Array.isArray(val)) return val.join(', ');
+    return val || '';
+  };
 
-    const inputValue = (val: any) => {
-        if (Array.isArray(val)) return val.join(', ');
-        return val || '';
-    };
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!alumni?.id) return;
+    setLoading(true);
+    try {
+      await onSave(alumni.id, formData);
+      onOpenChange(false);
+    } catch (error) {
+      console.error('Update failed', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!alumni?.id) return;
-        setLoading(true);
-        try {
-            await onSave(alumni.id, formData);
-            onOpenChange(false);
-        } catch (error) {
-            console.error('Update failed', error);
-        } finally {
-            setLoading(false);
-        }
-    };
+  if (!alumni) return null;
 
-    if (!alumni) return null;
+  const inputClass =
+    'h-10 rounded-xl border-[#E5E7EB] bg-[#FAFBFF] text-sm text-[#1D1E20] focus:bg-white focus:border-[#2a1b63]';
 
-    return (
-        <Dialog open={isOpen} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[800px] w-[95vw] p-0 overflow-hidden border border-slate-200 shadow-2xl bg-white rounded-xl max-h-[90vh] flex flex-col">
-                <DialogHeader className="px-8 py-6 border-b border-slate-100 bg-slate-50/50">
-                    <div className="flex items-center gap-4">
-                        <div className="h-10 w-10 bg-indigo-600 rounded-lg flex items-center justify-center shadow-sm">
-                            <Icon name="save" className="h-5 w-5 text-white" />
-                        </div>
-                        <div>
-                            <DialogTitle className="text-lg font-bold text-slate-900">Edit Alumni Profile</DialogTitle>
-                            <DialogDescription className="text-xs font-medium text-slate-500">
-                                Updating database records for {alumni.fullName}
-                            </DialogDescription>
-                        </div>
-                    </div>
-                </DialogHeader>
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent
+        showCloseButton={false}
+        data-lenis-prevent
+        className="sm:max-w-[760px] w-[95vw] p-0 gap-0 overflow-hidden border border-[#E5E7EB] shadow-2xl bg-white rounded-[20px] max-h-[90vh] flex flex-col"
+      >
+        <DialogTitle className="sr-only">Edit Alumni Profile</DialogTitle>
+        <DialogDescription className="sr-only">
+          Update database records for {alumni.fullName}
+        </DialogDescription>
 
-                <form onSubmit={handleSubmit} className="flex-1 overflow-hidden flex flex-col">
-                    <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
-                        <div className="px-8 py-4 bg-white border-b border-slate-100">
-                            <TabsList className="bg-slate-100 p-1 rounded-lg w-full grid grid-cols-4 h-11">
-                                <TabsTrigger value="personal" className="rounded-md data-[state=active]:bg-white data-[state=active]:text-indigo-600 data-[state=active]:shadow-sm font-bold text-xs flex items-center gap-2">
-                                    <Icon name="person" className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Personal</span>
-                                </TabsTrigger>
-                                <TabsTrigger value="education" className="rounded-md data-[state=active]:bg-white data-[state=active]:text-indigo-600 data-[state=active]:shadow-sm font-bold text-xs flex items-center gap-2">
-                                    <Icon name="school" className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Education</span>
-                                </TabsTrigger>
-                                <TabsTrigger value="professional" className="rounded-md data-[state=active]:bg-white data-[state=active]:text-indigo-600 data-[state=active]:shadow-sm font-bold text-xs flex items-center gap-2">
-                                    <Icon name="work" className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Career</span>
-                                </TabsTrigger>
-                                <TabsTrigger value="social" className="rounded-md data-[state=active]:bg-white data-[state=active]:text-indigo-600 data-[state=active]:shadow-sm font-bold text-xs flex items-center gap-2">
-                                    <Icon name="share" className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Social</span>
-                                </TabsTrigger>
-                            </TabsList>
-                        </div>
+        <div className="h-1.5 w-full bg-[#2a1b63] shrink-0" />
 
-                        <div data-lenis-prevent className="flex-1 overflow-y-auto p-8 custom-scrollbar">
-                            <AnimatePresence mode="wait">
-                                <motion.div
-                                    key={activeTab}
-                                    initial={{ opacity: 0, x: 10 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    exit={{ opacity: 0, x: -10 }}
-                                    transition={{ duration: 0.2 }}
-                                >
-                                    <TabsContent value="personal" className="space-y-6 mt-0 border-none">
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                            <div className="space-y-2">
-                                                <Label className="text-xs font-bold text-slate-500 pl-0.5 uppercase tracking-wide">Full Name</Label>
-                                                <Input className="h-10 rounded-lg bg-slate-50 border-slate-200 focus:ring-2 focus:ring-indigo-500/10 font-medium text-sm" value={inputValue(formData.fullName)} onChange={(e) => handleChange('fullName', e.target.value)} />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label className="text-xs font-bold text-slate-500 pl-0.5 uppercase tracking-wide">Email</Label>
-                                                <Input type="email" className="h-10 rounded-lg bg-slate-50 border-slate-200 focus:ring-2 focus:ring-indigo-500/10 font-medium text-sm" value={inputValue(formData.email)} onChange={(e) => handleChange('email', e.target.value)} />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label className="text-xs font-bold text-slate-500 pl-0.5 uppercase tracking-wide">Mobile</Label>
-                                                <Input className="h-10 rounded-lg bg-slate-50 border-slate-200 focus:ring-2 focus:ring-indigo-500/10 font-medium text-sm" value={inputValue(formData.mobileNumber)} onChange={(e) => handleChange('mobileNumber', e.target.value)} />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label className="text-xs font-bold text-slate-500 pl-0.5 uppercase tracking-wide">WhatsApp</Label>
-                                                <Input className="h-10 rounded-lg bg-slate-50 border-slate-200 focus:ring-2 focus:ring-indigo-500/10 font-medium text-sm" value={inputValue(formData.whatsappNumber)} onChange={(e) => handleChange('whatsappNumber', e.target.value)} />
-                                            </div>
-                                            <div className="col-span-1 md:col-span-2 space-y-2">
-                                                <Label className="text-xs font-bold text-slate-500 pl-0.5 uppercase tracking-wide">Place / City</Label>
-                                                <Input className="h-10 rounded-lg bg-slate-50 border-slate-200 focus:ring-2 focus:ring-indigo-500/10 font-medium text-sm" value={inputValue(formData.place)} onChange={(e) => handleChange('place', e.target.value)} />
-                                            </div>
-                                        </div>
-                                    </TabsContent>
+        {/* Header */}
+        <div className="px-6 py-4 border-b border-[#E5E7EB] flex items-center justify-between gap-4 shrink-0">
+          <div className="min-w-0">
+            <h2 className="text-base text-[#1D1E20] truncate">Edit Alumni Profile</h2>
+            <p className="text-xs text-[#8A8F98] truncate mt-0.5">{alumni.fullName}</p>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => onOpenChange(false)}
+            aria-label="Close dialog"
+            className="h-9 w-9 p-0 rounded-xl text-[#5F6368] hover:bg-[#F3F0FA]"
+          >
+            <Icon name="close" className="text-[20px]" />
+          </Button>
+        </div>
 
-                                    <TabsContent value="education" className="space-y-6 mt-0 border-none">
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                            <div className="col-span-1 md:col-span-2 space-y-2">
-                                                <Label className="text-xs font-bold text-slate-500 pl-0.5 uppercase tracking-wide">School Attended</Label>
-                                                <Input className="h-10 rounded-lg bg-slate-50 border-slate-200 focus:ring-2 focus:ring-indigo-500/10 font-medium text-sm" value={inputValue(formData.schoolAttended)} onChange={(e) => handleChange('schoolAttended', e.target.value)} />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label className="text-xs font-bold text-slate-500 pl-0.5 uppercase tracking-wide">Batch Year</Label>
-                                                <Input className="h-10 rounded-lg bg-slate-50 border-slate-200 focus:ring-2 focus:ring-indigo-500/10 font-medium text-sm" value={inputValue(formData.yearOfGraduation)} onChange={(e) => handleChange('yearOfGraduation', e.target.value)} />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label className="text-xs font-bold text-slate-500 pl-0.5 uppercase tracking-wide">Highest Qualification</Label>
-                                                <Input className="h-10 rounded-lg bg-slate-50 border-slate-200 focus:ring-2 focus:ring-indigo-500/10 font-medium text-sm" value={inputValue(formData.qualification)} onChange={(e) => handleChange('qualification', e.target.value)} />
-                                            </div>
-                                        </div>
-                                    </TabsContent>
+        <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col">
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="flex-1 min-h-0 flex flex-col"
+          >
+            <div className="px-6 py-3 bg-white border-b border-[#E5E7EB] shrink-0">
+              <TabsList className="bg-[#FAFBFF] border border-[#E5E7EB] p-1 rounded-xl w-full grid grid-cols-4 h-10">
+                <TabsTrigger
+                  value="personal"
+                  className="rounded-lg text-xs data-[state=active]:bg-white data-[state=active]:text-[#2a1b63] data-[state=active]:shadow-xs"
+                >
+                  Personal
+                </TabsTrigger>
+                <TabsTrigger
+                  value="education"
+                  className="rounded-lg text-xs data-[state=active]:bg-white data-[state=active]:text-[#2a1b63] data-[state=active]:shadow-xs"
+                >
+                  Education
+                </TabsTrigger>
+                <TabsTrigger
+                  value="professional"
+                  className="rounded-lg text-xs data-[state=active]:bg-white data-[state=active]:text-[#2a1b63] data-[state=active]:shadow-xs"
+                >
+                  Career
+                </TabsTrigger>
+                <TabsTrigger
+                  value="social"
+                  className="rounded-lg text-xs data-[state=active]:bg-white data-[state=active]:text-[#2a1b63] data-[state=active]:shadow-xs"
+                >
+                  Social &amp; Status
+                </TabsTrigger>
+              </TabsList>
+            </div>
 
-                                    <TabsContent value="professional" className="space-y-6 mt-0 border-none">
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                            <div className="space-y-2">
-                                                <Label className="text-xs font-bold text-slate-500 pl-0.5 uppercase tracking-wide">Job Title</Label>
-                                                <Input className="h-10 rounded-lg bg-slate-50 border-slate-200 focus:ring-2 focus:ring-indigo-500/10 font-medium text-sm" value={inputValue(formData.currentJobTitle)} onChange={(e) => handleChange('currentJobTitle', e.target.value)} />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label className="text-xs font-bold text-slate-500 pl-0.5 uppercase tracking-wide">Company</Label>
-                                                <Input className="h-10 rounded-lg bg-slate-50 border-slate-200 focus:ring-2 focus:ring-indigo-500/10 font-medium text-sm" value={inputValue(formData.companyName)} onChange={(e) => handleChange('companyName', e.target.value)} />
-                                            </div>
-                                            <div className="col-span-1 md:col-span-2 space-y-2">
-                                                <Label className="text-xs font-bold text-slate-500 pl-0.5 uppercase tracking-wide">Expertise</Label>
-                                                <Textarea className="min-h-[100px] rounded-lg bg-slate-50 border-slate-200 focus:ring-2 focus:ring-indigo-500/10 font-medium text-sm" value={inputValue(formData.areasOfExpertise)} onChange={(e) => handleChange('areasOfExpertise', e.target.value)} />
-                                            </div>
-                                        </div>
-                                    </TabsContent>
+            <div
+              data-lenis-prevent
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6"
+            >
+              <TabsContent value="personal" className="mt-0 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">Full Name</Label>
+                    <Input
+                      className={inputClass}
+                      value={inputValue(formData.fullName)}
+                      onChange={(e) => handleChange('fullName', e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">Gender</Label>
+                    <Select
+                      value={formData.gender || ''}
+                      onValueChange={(val) => handleChange('gender', val)}
+                    >
+                      <SelectTrigger className={inputClass}>
+                        <SelectValue placeholder="Select gender" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {GENDER_OPTIONS.map((g) => (
+                          <SelectItem key={g} value={g}>
+                            {g}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">Mobile Number</Label>
+                    <Input
+                      className={inputClass}
+                      value={inputValue(formData.mobileNumber)}
+                      onChange={(e) => handleChange('mobileNumber', e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">WhatsApp Number</Label>
+                    <Input
+                      className={inputClass}
+                      value={inputValue(formData.whatsappNumber)}
+                      onChange={(e) => handleChange('whatsappNumber', e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">Email Address</Label>
+                    <Input
+                      type="email"
+                      className={inputClass}
+                      value={inputValue(formData.email)}
+                      onChange={(e) => handleChange('email', e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">City / Place</Label>
+                    <Input
+                      className={inputClass}
+                      value={inputValue(formData.place)}
+                      onChange={(e) => handleChange('place', e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">District</Label>
+                    <Input
+                      className={inputClass}
+                      value={inputValue(formData.district)}
+                      onChange={(e) => handleChange('district', e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">State</Label>
+                    <Input
+                      className={inputClass}
+                      value={inputValue(formData.state)}
+                      onChange={(e) => handleChange('state', e.target.value)}
+                    />
+                  </div>
+                  <div className="sm:col-span-2 space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">Address</Label>
+                    <Textarea
+                      rows={3}
+                      className="rounded-xl border-[#E5E7EB] bg-[#FAFBFF] text-sm text-[#1D1E20] focus:bg-white focus:border-[#2a1b63]"
+                      value={inputValue(formData.address)}
+                      onChange={(e) => handleChange('address', e.target.value)}
+                    />
+                  </div>
+                </div>
+              </TabsContent>
 
-                                    <TabsContent value="social" className="space-y-6 mt-0 border-none">
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                            <div className="space-y-2">
-                                                <Label className="text-xs font-bold text-slate-500 pl-0.5 uppercase tracking-wide">LinkedIn Profile</Label>
-                                                <Input className="h-10 rounded-lg bg-slate-50 border-slate-200 font-medium text-sm" value={inputValue(formData.linkedinLink)} onChange={(e) => handleChange('linkedinLink', e.target.value)} placeholder="username" />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label className="text-xs font-bold text-slate-500 pl-0.5 uppercase tracking-wide">Status</Label>
-                                                <Select
-                                                    value={formData.status || 'pending'}
-                                                    onValueChange={(val) => handleChange('status', val as 'pending' | 'approved' | 'rejected')}
-                                                >
-                                                    <SelectTrigger className="h-10 rounded-lg bg-slate-50 border-slate-200 font-bold text-xs uppercase">
-                                                        <SelectValue />
-                                                    </SelectTrigger>
-                                                    <SelectContent className="rounded-lg shadow-xl">
-                                                        <SelectItem value="approved" className="font-bold py-2 text-xs">Approved</SelectItem>
-                                                        <SelectItem value="pending" className="font-bold py-2 text-xs text-amber-500">Pending</SelectItem>
-                                                        <SelectItem value="rejected" className="font-bold py-2 text-xs text-rose-500">Rejected</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-                                        </div>
-                                    </TabsContent>
-                                </motion.div>
-                            </AnimatePresence>
-                        </div>
-                    </Tabs>
+              <TabsContent value="education" className="mt-0 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="sm:col-span-2 space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">School Attended</Label>
+                    <Input
+                      className={inputClass}
+                      value={inputValue(formData.schoolAttended)}
+                      onChange={(e) => handleChange('schoolAttended', e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">Pass-out Year</Label>
+                    <Input
+                      className={inputClass}
+                      value={inputValue(formData.yearOfGraduation)}
+                      onChange={(e) => handleChange('yearOfGraduation', e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">Last Class Attended</Label>
+                    <Input
+                      className={inputClass}
+                      value={inputValue(formData.lastClassAttended)}
+                      onChange={(e) => handleChange('lastClassAttended', e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">Highest Qualification</Label>
+                    <Input
+                      className={inputClass}
+                      value={inputValue(formData.qualification)}
+                      onChange={(e) => handleChange('qualification', e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">Additional Qualification</Label>
+                    <Input
+                      className={inputClass}
+                      value={inputValue(formData.additionalQualification)}
+                      onChange={(e) => handleChange('additionalQualification', e.target.value)}
+                    />
+                  </div>
+                </div>
+              </TabsContent>
 
-                    <DialogFooter className="px-8 py-6 border-t border-slate-100 bg-slate-50/30 gap-3">
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            onClick={() => onOpenChange(false)}
-                            disabled={loading}
-                            className="rounded-lg h-10 px-6 font-bold text-slate-400 hover:text-slate-900"
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            type="submit"
-                            disabled={loading}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg h-10 px-8 font-bold shadow-sm transition-all"
-                        >
-                            {loading ? <Icon name="progress_activity" className="mr-2 h-4 w-4 animate-spin" /> : <Icon name="save" className="mr-2 h-4 w-4" />}
-                            Update Record
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
-    );
+              <TabsContent value="professional" className="mt-0 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">Current Job Title</Label>
+                    <Input
+                      className={inputClass}
+                      value={inputValue(formData.currentJobTitle)}
+                      onChange={(e) => handleChange('currentJobTitle', e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">Company / Organization</Label>
+                    <Input
+                      className={inputClass}
+                      value={inputValue(formData.companyName)}
+                      onChange={(e) => handleChange('companyName', e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">Industry</Label>
+                    <Input
+                      className={inputClass}
+                      value={inputValue(formData.industry)}
+                      onChange={(e) => handleChange('industry', e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">Years of Experience</Label>
+                    <Input
+                      className={inputClass}
+                      value={inputValue(formData.yearsOfExperience)}
+                      onChange={(e) => handleChange('yearsOfExperience', e.target.value)}
+                    />
+                  </div>
+                  <div className="sm:col-span-2 space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">Areas of Expertise</Label>
+                    <Textarea
+                      rows={3}
+                      className="rounded-xl border-[#E5E7EB] bg-[#FAFBFF] text-sm text-[#1D1E20] focus:bg-white focus:border-[#2a1b63]"
+                      value={inputValue(formData.areasOfExpertise)}
+                      onChange={(e) => handleChange('areasOfExpertise', e.target.value)}
+                    />
+                  </div>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="social" className="mt-0 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">LinkedIn</Label>
+                    <Input
+                      className={inputClass}
+                      value={inputValue(formData.linkedinLink)}
+                      onChange={(e) => handleChange('linkedinLink', e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">Verification Status</Label>
+                    <Select
+                      value={formData.status || 'pending'}
+                      onValueChange={(val) => handleChange('status', val as any)}
+                    >
+                      <SelectTrigger className={inputClass}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="approved">Approved</SelectItem>
+                        <SelectItem value="pending">Pending</SelectItem>
+                        <SelectItem value="rejected">Rejected</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="sm:col-span-2 space-y-1.5">
+                    <Label className="text-xs text-[#5F6368]">Message to Teacher</Label>
+                    <Textarea
+                      rows={3}
+                      className="rounded-xl border-[#E5E7EB] bg-[#FAFBFF] text-sm text-[#1D1E20] focus:bg-white focus:border-[#2a1b63]"
+                      value={inputValue(formData.messageToTeacher)}
+                      onChange={(e) => handleChange('messageToTeacher', e.target.value)}
+                    />
+                  </div>
+                </div>
+              </TabsContent>
+            </div>
+
+            <div className="px-6 py-4 bg-[#FAFBFF] border-t border-[#E5E7EB] flex items-center justify-end gap-2.5 shrink-0">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                className="h-10 px-4 rounded-xl border-[#E5E7EB] bg-white text-xs text-[#1D1E20]"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={loading}
+                className="h-10 px-5 rounded-xl bg-[#2a1b63] hover:bg-[#2a1b63]/90 text-xs text-white"
+              >
+                {loading ? 'Saving...' : 'Save Changes'}
+              </Button>
+            </div>
+          </Tabs>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
 };
 
 export default EditAlumniDialog;

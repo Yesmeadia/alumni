@@ -360,9 +360,6 @@ export default function JobApplicationsPage() {
         <CardContent className="p-0">
           {filteredApplications.length === 0 ? (
             <div className="py-14 px-6 text-center">
-              <div className="h-12 w-12 rounded-2xl bg-[#F3F0FA] text-[#2a1b63] flex items-center justify-center mx-auto mb-3">
-                <Icon name="work_off" className="text-[24px]" />
-              </div>
               <p className="text-sm text-[#1D1E20]">No job applications found.</p>
               <p className="text-xs text-[#8A8F98] mt-1">
                 Applications submitted through the public Job Application page will appear here automatically.
@@ -423,8 +420,7 @@ export default function JobApplicationsPage() {
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <p className="text-sm text-[#1D1E20]">{data.preferredLocation || '—'}</p>
                             {data.willingForAbroad === 'Yes' && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#EFF6FF] text-[#2563EB] text-[11px]">
-                                <Icon name="public" className="text-[12px]" />
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-[#EFF6FF] text-[#2563EB] text-[11px]">
                                 Abroad OK
                               </span>
                             )}

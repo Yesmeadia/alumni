@@ -57,6 +57,7 @@ function RegistrationsContent() {
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [isRestorePhotosOpen, setIsRestorePhotosOpen] = useState(false);
   const [isDuplicatesOpen, setIsDuplicatesOpen] = useState(false);
+  const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
 
   const duplicateGroups = useMemo<DuplicateGroup[]>(() => {
     const byKey = new Map<string, { label: string; items: AlumniRecord[] }>();
@@ -224,53 +225,86 @@ function RegistrationsContent() {
             Search, filter, inspect, edit, and export all registered YES INDIA alumni.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setIsDuplicatesOpen(true)}
-            className={`h-11 px-4 rounded-xl text-sm ${
-              duplicateCount > 0
-                ? 'border-amber-300 bg-[#FFFBEB] text-[#B45309] hover:bg-amber-100'
-                : 'border-[#E5E7EB] bg-white text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63]'
-            }`}
-          >
-            <Icon name="filter_none" className="text-[18px] mr-2" />
-            {duplicateCount > 0 ? `Duplicates (${duplicateCount})` : 'Duplicates'}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setIsRestorePhotosOpen(true)}
-            className="h-11 px-4 rounded-xl border-[#E5E7EB] bg-white text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63] text-sm"
-          >
-            <Icon name="photo_library" className="text-[18px] mr-2" />
-            Restore Photos
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setIsImportOpen(true)}
-            className="h-11 px-4 rounded-xl border-[#E5E7EB] bg-white text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63] text-sm"
-          >
-            <Icon name="upload_file" className="text-[18px] mr-2" />
-            Import Excel
-          </Button>
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Compact SaaS Tools Dropdown */}
+          <div className="relative">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setToolsMenuOpen((o) => !o)}
+              className="h-10 px-3.5 rounded-xl border-[#E5E7EB] bg-white text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63] text-sm inline-flex items-center gap-2"
+            >
+              <span>Data Tools</span>
+              {duplicateCount > 0 && (
+                <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-[11px]">
+                  {duplicateCount}
+                </span>
+              )}
+              <Icon name="keyboard_arrow_down" className="text-[18px] text-[#8A8F98]" />
+            </Button>
+
+            {toolsMenuOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-30"
+                  onClick={() => setToolsMenuOpen(false)}
+                  aria-hidden="true"
+                />
+                <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-[#E5E7EB] bg-white p-1.5 shadow-xl z-40">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setToolsMenuOpen(false);
+                      setIsDuplicatesOpen(true);
+                    }}
+                    className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-sm text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63] transition-colors cursor-pointer"
+                  >
+                    <span>Remove Duplicates</span>
+                    {duplicateCount > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-[11px]">
+                        {duplicateCount}
+                      </span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setToolsMenuOpen(false);
+                      setIsImportOpen(true);
+                    }}
+                    className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-sm text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63] transition-colors cursor-pointer"
+                  >
+                    <span>Import Excel / CSV</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setToolsMenuOpen(false);
+                      setIsRestorePhotosOpen(true);
+                    }}
+                    className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-sm text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63] transition-colors cursor-pointer"
+                  >
+                    <span>Restore Storage Photos</span>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+
           <Button
             type="button"
             variant="outline"
             onClick={() => setIsExportOpen(true)}
-            className="h-11 px-4 rounded-xl border-[#E5E7EB] bg-white text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63] text-sm"
+            className="h-10 px-4 rounded-xl border-[#E5E7EB] bg-white text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63] text-sm"
           >
-            <Icon name="table_view" className="text-[18px] mr-2" />
-            Export Excel
+            Export
           </Button>
+
           <Link href="/register">
             <Button
               type="button"
-              className="h-11 px-5 rounded-xl bg-[#2a1b63] hover:bg-[#1f134c] text-white text-sm"
+              className="h-10 px-4 rounded-xl bg-[#2a1b63] hover:bg-[#1f134c] text-white text-sm"
             >
-              <Icon name="person_add" className="text-[18px] mr-2" />
               New Registration
             </Button>
           </Link>

@@ -47,9 +47,8 @@ export default function InstitutionsPage() {
           <Link href="/dashboard/registrations">
             <Button
               variant="outline"
-              className="h-10 px-4 rounded-xl border-[#E5E7EB] bg-white text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63]"
+              className="h-10 px-4 rounded-xl border-[#E5E7EB] bg-white text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63] text-sm"
             >
-              <Icon name="group" className="text-[18px] mr-2" />
               View All Registrations
             </Button>
           </Link>
@@ -79,9 +78,6 @@ export default function InstitutionsPage() {
         <CardContent className="p-6">
           {filteredSchools.length === 0 ? (
             <div className="py-12 text-center">
-              <div className="h-12 w-12 rounded-2xl bg-[#F3F0FA] text-[#2a1b63] flex items-center justify-center mx-auto mb-3">
-                <Icon name="school" className="text-[24px]" />
-              </div>
               <p className="text-sm text-[#1D1E20]">No institutions matched your search.</p>
               {searchTerm && (
                 <Button
@@ -113,10 +109,6 @@ export default function InstitutionsPage() {
                         {count} {count === 1 ? 'alumnus' : 'alumni'} · {share}% of network
                       </p>
                     </div>
-                    <Icon
-                      name="chevron_right"
-                      className="text-[20px] text-[#8A8F98] group-hover:text-[#2a1b63] shrink-0 transition-colors"
-                    />
                   </Link>
                 );
               })}

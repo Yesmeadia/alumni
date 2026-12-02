@@ -47,9 +47,8 @@ export default function EmployersPage() {
           <Link href="/dashboard/registrations">
             <Button
               variant="outline"
-              className="h-10 px-4 rounded-xl border-[#E5E7EB] bg-white text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63]"
+              className="h-10 px-4 rounded-xl border-[#E5E7EB] bg-white text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63] text-sm"
             >
-              <Icon name="group" className="text-[18px] mr-2" />
               View All Registrations
             </Button>
           </Link>
@@ -103,20 +102,14 @@ export default function EmployersPage() {
                   href={`/dashboard/registrations?search=${encodeURIComponent(company)}`}
                   className="group p-5 rounded-2xl border border-[#E5E7EB] bg-[#FAFBFF] hover:bg-[#F3F0FA] hover:border-[#DDD6F3] transition-all flex items-center justify-between gap-4"
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="min-w-0">
-                      <p className="text-sm text-[#1D1E20] group-hover:text-[#2a1b63] truncate">
-                        {company}
-                      </p>
-                      <p className="text-xs text-[#5F6368] mt-0.5">
-                        {count} {count === 1 ? 'alumnus' : 'alumni'}
-                      </p>
-                    </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-[#1D1E20] group-hover:text-[#2a1b63] leading-snug break-words">
+                      {company}
+                    </p>
+                    <p className="text-xs text-[#5F6368] mt-1">
+                      {count} {count === 1 ? 'alumnus' : 'alumni'}
+                    </p>
                   </div>
-                  <Icon
-                    name="chevron_right"
-                    className="text-[20px] text-[#8A8F98] group-hover:text-[#2a1b63] shrink-0 transition-colors"
-                  />
                 </Link>
               ))}
             </div>

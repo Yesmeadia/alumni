@@ -23,7 +23,7 @@ export default function ProtectedLayout({ children }: ProtectedLayoutProps) {
 
   return (
     <ProtectedRoute>
-      <div className="admin-workspace min-h-screen flex bg-[#FAFBFF] text-[#1D1E20]">
+      <div className="admin-workspace min-h-screen flex bg-gradient-to-br from-[#F5F2FC] via-[#FAFBFF] to-[#FBF8F1] text-[#1D1E20]">
         <Suspense fallback={null}>
           <AdminSidebar
             collapsed={sidebarCollapsed}

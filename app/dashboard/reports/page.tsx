@@ -158,9 +158,8 @@ export default function ReportsPage() {
         <Link href="/dashboard/registrations">
           <Button
             variant="outline"
-            className="h-10 px-4 rounded-xl border-[#E5E7EB] bg-white text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63]"
+            className="h-10 px-4 rounded-xl border-[#E5E7EB] bg-white text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63] text-sm"
           >
-            <Icon name="group" className="text-[18px] mr-2" />
             Open Registry
           </Button>
         </Link>
