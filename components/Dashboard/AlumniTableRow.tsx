@@ -54,11 +54,11 @@ const AlumniTableRow: React.FC<AlumniTableRowProps> = ({
 
       {/* 2. Institution */}
       <TableCell className="py-3.5">
-        <div className="max-w-[220px]">
-          <p className="text-xs font-medium text-[#1D1E20] truncate" title={alumni.schoolAttended}>
+        <div className="min-w-[180px] max-w-[280px]">
+          <p className="text-xs font-medium text-[#1D1E20] whitespace-normal leading-snug break-words">
             {alumni.schoolAttended || 'YES INDIA School'}
           </p>
-          <p className="text-[11px] text-[#8A8F98] truncate">
+          <p className="text-[11px] text-[#8A8F98] mt-0.5 truncate">
             {alumni.qualification || alumni.lastClassAttended || '—'}
           </p>
         </div>

@@ -480,7 +480,7 @@ export default function JobApplicationFlow() {
                         <p className="text-sm font-semibold text-[#1D1E20] truncate">
                           {item.data.fullName}
                         </p>
-                        <p className="text-xs text-gray-500 truncate">
+                        <p className="text-xs text-gray-500 leading-snug break-words">
                           {item.data.schoolAttended || 'YES INDIA'} · Batch{' '}
                           {item.data.yearOfGraduation || '—'}
                         </p>
@@ -548,7 +548,7 @@ export default function JobApplicationFlow() {
                       Verified
                     </span>
                   </div>
-                  <p className="text-xs text-gray-600 truncate mt-0.5">
+                  <p className="text-xs text-gray-600 leading-snug break-words mt-0.5">
                     {selectedAlumni.data.schoolAttended || 'YES INDIA'} · Batch{' '}
                     {selectedAlumni.data.yearOfGraduation || '—'} ·{' '}
                     {selectedAlumni.data.mobileNumber}

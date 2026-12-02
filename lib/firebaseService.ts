@@ -329,6 +329,40 @@ export const uploadResumeToStorage = async (
   return { url, fileName: safeName };
 };
 
+export const checkDuplicateJobApplication = async (
+  alumniId: string,
+  mobileNumber: string,
+  positionApplied: string
+): Promise<boolean> => {
+  const targetId = sanitizeText(alumniId, 100);
+  const targetPhone = normalizePhone(mobileNumber);
+  const targetPosition = sanitizeText(positionApplied, 120).toLowerCase();
+
+  if (!targetPosition || (!targetId && targetPhone.length < 7)) {
+    return false;
+  }
+
+  try {
+    const snapshot = await get(ref(database, 'jobApplications'));
+    const raw = snapshot.val();
+    if (!raw || typeof raw !== 'object') return false;
+
+    return Object.values(raw).some((entry) => {
+      if (!entry || typeof entry !== 'object') return false;
+      const app = entry as JobApplicationData;
+      const sameApplicant =
+        (targetId && app.alumniId === targetId) ||
+        (targetPhone.length >= 7 && normalizePhone(app.mobileNumber) === targetPhone);
+      const samePosition =
+        (app.positionApplied || '').trim().toLowerCase() === targetPosition;
+      return Boolean(sameApplicant && samePosition);
+    });
+  } catch {
+    // Public callers cannot read jobApplications when rules require auth != null
+    return false;
+  }
+};
+
 export const submitJobApplication = async (
   application: Omit<
     JobApplicationData,
@@ -337,6 +371,19 @@ export const submitJobApplication = async (
   resumeFile?: File | null
 ): Promise<{ success: boolean; applicationId: string; message: string }> => {
   try {
+    const isDuplicate = await checkDuplicateJobApplication(
+      application.alumniId,
+      application.mobileNumber,
+      application.positionApplied
+    );
+    if (isDuplicate) {
+      return {
+        success: false,
+        applicationId: '',
+        message: 'You have already submitted a job application for this position.',
+      };
+    }
+
     let resumeURL = '';
     let resumeFileName = '';
 

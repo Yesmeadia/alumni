@@ -92,6 +92,7 @@ export const JK_SCHOOLS_BY_DISTRICT = {
     'Yaseen English School - Surankote',
     'Yaseen English School - Trananwali',
     'YES Model Institute of Education - Drogian',
+    'Yaseen English School - Arai',
     'YES National Public school Rajpura - Mandi',
     'Yaseen English School - Loran',
     'Yaseen Islamia English Medium School - Sawjian',

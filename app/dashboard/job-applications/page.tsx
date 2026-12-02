@@ -26,6 +26,7 @@ import {
   JobApplicationStatus,
 } from '@/lib/types';
 import { useJobApplications, JobApplicationRecord } from '@/hooks/useJobApplications';
+import RemoveDuplicatesDialog, { DuplicateGroup } from '@/components/Dashboard/RemoveDuplicatesDialog';
 
 const STATUS_META: Record<
   JobApplicationStatus,
@@ -68,6 +69,70 @@ export default function JobApplicationsPage() {
   const [jobTypeFilter, setJobTypeFilter] = useState<string>('all');
   const [selectedRecord, setSelectedRecord] = useState<JobApplicationRecord | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [isDuplicatesOpen, setIsDuplicatesOpen] = useState(false);
+
+  const duplicateGroups = useMemo<DuplicateGroup[]>(() => {
+    const byKey = new Map<string, { label: string; items: JobApplicationRecord[] }>();
+
+    applications.forEach((record) => {
+      const digits = (record.data.mobileNumber || '').replace(/\D/g, '').slice(-10);
+      const who = digits.length >= 7 ? digits : (record.data.alumniId || '').trim();
+      const pos = (record.data.positionApplied || '').trim().toLowerCase();
+      if (!who || !pos) return;
+
+      const key = `${who}::${pos}`;
+      const label = `${record.data.fullName} · ${record.data.positionApplied}`;
+      const existing = byKey.get(key) || { label, items: [] };
+      existing.items.push(record);
+      byKey.set(key, existing);
+    });
+
+    const statusWeight: Record<string, number> = {
+      shortlisted: 30,
+      reviewed: 20,
+      pending: 10,
+      rejected: 5,
+    };
+
+    const scoreApp = (r: JobApplicationRecord) =>
+      (statusWeight[r.data.status || 'pending'] || 0) + (r.data.resumeURL ? 50 : 0);
+
+    const groups: DuplicateGroup[] = [];
+    byKey.forEach(({ label, items }, key) => {
+      if (items.length < 2) return;
+      const sorted = [...items].sort((a, b) => {
+        const diff = scoreApp(b) - scoreApp(a);
+        if (diff !== 0) return diff;
+        return (b.data.createdAt || 0) - (a.data.createdAt || 0);
+      });
+      const [keepRec, ...removeRecs] = sorted;
+      groups.push({
+        key,
+        label,
+        keep: {
+          id: keepRec.id,
+          title: `${keepRec.data.fullName} — ${keepRec.data.positionApplied}`,
+          subtitle: `${keepRec.data.mobileNumber || '—'} · ${keepRec.data.status || 'pending'}${
+            keepRec.data.resumeURL ? ' · Has Resume' : ''
+          }`,
+        },
+        remove: removeRecs.map((r) => ({
+          id: r.id,
+          title: `${r.data.fullName} — ${r.data.positionApplied}`,
+          subtitle: `${r.data.mobileNumber || '—'} · ${r.data.status || 'pending'}${
+            r.data.resumeURL ? ' · Has Resume' : ''
+          }`,
+        })),
+      });
+    });
+
+    return groups;
+  }, [applications]);
+
+  const duplicateCount = useMemo(
+    () => duplicateGroups.reduce((sum, g) => sum + g.remove.length, 0),
+    [duplicateGroups]
+  );
 
   const filteredApplications = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -154,15 +219,30 @@ export default function JobApplicationsPage() {
           </p>
         </div>
 
-        <Link href="/jobs" target="_blank" rel="noopener noreferrer">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Button
+            type="button"
             variant="outline"
-            className="h-10 px-4 rounded-xl border-[#E5E7EB] bg-white text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63]"
+            onClick={() => setIsDuplicatesOpen(true)}
+            className={`h-10 px-4 rounded-xl text-sm ${
+              duplicateCount > 0
+                ? 'border-amber-300 bg-[#FFFBEB] text-[#B45309] hover:bg-amber-100'
+                : 'border-[#E5E7EB] bg-white text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63]'
+            }`}
           >
-            <Icon name="open_in_new" className="text-[17px] mr-2" />
-            Open Public Form
+            <Icon name="filter_none" className="text-[17px] mr-2" />
+            {duplicateCount > 0 ? `Duplicates (${duplicateCount})` : 'Duplicates'}
           </Button>
-        </Link>
+          <Link href="/jobs" target="_blank" rel="noopener noreferrer">
+            <Button
+              variant="outline"
+              className="h-10 px-4 rounded-xl border-[#E5E7EB] bg-white text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63]"
+            >
+              <Icon name="open_in_new" className="text-[17px] mr-2" />
+              Open Public Form
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Error Notice (e.g. Firebase RTDB permission denied) */}
@@ -324,7 +404,7 @@ export default function JobApplicationsPage() {
                             </Avatar>
                             <div className="min-w-0">
                               <p className="text-sm text-[#1D1E20] truncate">{data.fullName}</p>
-                              <p className="text-xs text-[#8A8F98] truncate max-w-[200px]">
+                              <p className="text-xs text-[#8A8F98] whitespace-normal leading-snug break-words">
                                 {data.schoolAttended || 'YES INDIA'}
                                 {data.yearOfGraduation ? ` · ${data.yearOfGraduation}` : ''}
                               </p>
@@ -669,6 +749,13 @@ export default function JobApplicationsPage() {
           </DialogContent>
         </Dialog>
       )}
+      <RemoveDuplicatesDialog
+        isOpen={isDuplicatesOpen}
+        onOpenChange={setIsDuplicatesOpen}
+        entityName="Job Applications"
+        groups={duplicateGroups}
+        onDeleteRecord={deleteApplication}
+      />
     </div>
   );
 }

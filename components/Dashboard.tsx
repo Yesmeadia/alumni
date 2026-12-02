@@ -177,7 +177,7 @@ export default function Dashboard() {
                 href={`/dashboard/registrations?school=${encodeURIComponent(name)}`}
                 className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#FAFBFF] hover:bg-[#F3F0FA] border border-transparent hover:border-[#DDD6F3] transition-colors"
               >
-                <span className="text-sm text-[#1D1E20] truncate pr-3">{name}</span>
+                <span className="text-sm text-[#1D1E20] leading-snug break-words pr-3">{name}</span>
                 <span className="text-xs text-[#2a1b63] bg-white px-2.5 py-0.5 rounded-full border border-[#E5E7EB] shrink-0">
                   {count}
                 </span>
@@ -205,7 +205,7 @@ export default function Dashboard() {
                 href={`/dashboard/registrations?search=${encodeURIComponent(name)}`}
                 className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#FAFBFF] hover:bg-[#F3F0FA] border border-transparent hover:border-[#DDD6F3] transition-colors"
               >
-                <span className="text-sm text-[#1D1E20] truncate pr-3">{name}</span>
+                <span className="text-sm text-[#1D1E20] leading-snug break-words pr-3">{name}</span>
                 <span className="text-xs text-[#2a1b63] bg-white px-2.5 py-0.5 rounded-full border border-[#E5E7EB] shrink-0">
                   {count}
                 </span>

@@ -221,9 +221,9 @@ export default function AlumniDetailsPage() {
                     </span>
                   )}
                   {alumni.schoolAttended && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Icon name="account_balance" className="text-[16px] text-[#2a1b63]" />
-                      <span className="truncate max-w-[360px]">{alumni.schoolAttended}</span>
+                    <span className="inline-flex items-start gap-1.5">
+                      <Icon name="account_balance" className="text-[16px] text-[#2a1b63] shrink-0 mt-0.5" />
+                      <span className="leading-snug break-words">{alumni.schoolAttended}</span>
                     </span>
                   )}
                 </div>

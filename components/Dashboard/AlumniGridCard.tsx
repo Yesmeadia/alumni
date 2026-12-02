@@ -32,7 +32,7 @@ const AlumniGridCard: React.FC<AlumniGridCardProps> = ({ alumni, onClick }) => {
           <p className="text-xs font-semibold text-[#a5874c] truncate">
             {alumni.currentJobTitle || 'Alumni Member'}
           </p>
-          <p className="text-[11px] text-gray-500 truncate">
+          <p className="text-[11px] text-gray-500 leading-snug break-words">
             {alumni.companyName || alumni.schoolAttended || 'YES INDIA Foundation'}
           </p>
         </div>

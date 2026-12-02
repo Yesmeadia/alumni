@@ -193,6 +193,8 @@ export default function ImportExcelDialog({
       idx >= 0 && idx < row.length ? cleanCell(row[idx]) : '';
 
     const mapped: ParsedAlumniRow[] = [];
+    const seenPhones = new Set<string>();
+    const seenEmails = new Set<string>();
 
     for (let i = 1; i < rows.length; i++) {
       const row = rows[i];
@@ -200,6 +202,16 @@ export default function ImportExcelDialog({
       if (!fullName || fullName.toLowerCase() === 'full name') continue;
 
       const mobileNumber = sanitizeText(getVal(row, idxMobile), 20);
+      const email = sanitizeText(getVal(row, idxEmail), 160);
+      const phoneDigits = mobileNumber.replace(/\D/g, '').slice(-10);
+      const normEmail = email.toLowerCase();
+
+      // Skip duplicate rows within the same uploaded file
+      if (phoneDigits.length >= 7 && seenPhones.has(phoneDigits)) continue;
+      if (normEmail && seenEmails.has(normEmail)) continue;
+      if (phoneDigits.length >= 7) seenPhones.add(phoneDigits);
+      if (normEmail) seenEmails.add(normEmail);
+
       const whatsappNumber = sanitizeText(getVal(row, idxWhatsapp), 20) || mobileNumber;
       const rawInvolved = getVal(row, idxInvolved);
       const stayInvolved = rawInvolved
@@ -481,7 +493,7 @@ export default function ImportExcelDialog({
                   <div key={i} className="px-4 py-2.5 flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-[#1D1E20] truncate">{r.data.fullName}</p>
-                      <p className="text-[#8A8F98] truncate">
+                      <p className="text-[#8A8F98] leading-snug break-words">
                         {r.data.schoolAttended}
                         {r.data.yearOfGraduation ? ` · Batch ${r.data.yearOfGraduation}` : ''}
                       </p>

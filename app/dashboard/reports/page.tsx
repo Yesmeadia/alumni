@@ -386,7 +386,7 @@ export default function ReportsPage() {
                       </td>
                       <td className="py-3.5 px-4 text-[#5F6368]">{data.gender || '—'}</td>
                       <td className="py-3.5 px-4 text-[#5F6368]">{data.yearOfGraduation || '—'}</td>
-                      <td className="py-3.5 px-4 text-[#5F6368] max-w-[240px] truncate">
+                      <td className="py-3.5 px-4 text-[#5F6368] min-w-[200px] whitespace-normal leading-snug break-words">
                         {data.schoolAttended || '—'}
                       </td>
                       <td className="py-3.5 px-4 text-[#5F6368] max-w-[200px] truncate">

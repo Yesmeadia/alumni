@@ -23,6 +23,7 @@ import EditAlumniDialog from '@/components/Dashboard/EditAlumniDialog';
 import ExportExcelDialog from '@/components/Dashboard/ExportExcelDialog';
 import ImportExcelDialog from '@/components/Dashboard/ImportExcelDialog';
 import RestoreStoragePhotosDialog from '@/components/Dashboard/RestoreStoragePhotosDialog';
+import RemoveDuplicatesDialog, { DuplicateGroup } from '@/components/Dashboard/RemoveDuplicatesDialog';
 import LoadingSpinner from '@/components/Dashboard/LoadingSpinner';
 
 const ITEMS_PER_PAGE = 20;
@@ -55,6 +56,68 @@ function RegistrationsContent() {
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [isRestorePhotosOpen, setIsRestorePhotosOpen] = useState(false);
+  const [isDuplicatesOpen, setIsDuplicatesOpen] = useState(false);
+
+  const duplicateGroups = useMemo<DuplicateGroup[]>(() => {
+    const byKey = new Map<string, { label: string; items: AlumniRecord[] }>();
+
+    alumniList.forEach((record) => {
+      const digits = (record.data.mobileNumber || '').replace(/\D/g, '').slice(-10);
+      const email = (record.data.email || '').trim().toLowerCase();
+      const key =
+        digits.length >= 7
+          ? `phone:${digits}`
+          : email
+            ? `email:${email}`
+            : '';
+      if (!key) return;
+      const label = digits.length >= 7 ? `Mobile ${digits}` : `Email ${email}`;
+      const existing = byKey.get(key) || { label, items: [] };
+      existing.items.push(record);
+      byKey.set(key, existing);
+    });
+
+    const scoreRecord = (r: AlumniRecord) => {
+      let score = r.data.photoURL ? 100 : 0;
+      Object.values(r.data).forEach((v) => {
+        if (typeof v === 'string' && v.trim()) score += 1;
+        else if (Array.isArray(v) && v.length > 0) score += 1;
+      });
+      return score;
+    };
+
+    const groups: DuplicateGroup[] = [];
+    byKey.forEach(({ label, items }, key) => {
+      if (items.length < 2) return;
+      const sorted = [...items].sort((a, b) => scoreRecord(b) - scoreRecord(a));
+      const [keepRec, ...removeRecs] = sorted;
+      groups.push({
+        key,
+        label,
+        keep: {
+          id: keepRec.id,
+          title: keepRec.data.fullName || 'Unnamed',
+          subtitle: `${keepRec.data.schoolAttended || 'YES INDIA'}${
+            keepRec.data.yearOfGraduation ? ` · Batch ${keepRec.data.yearOfGraduation}` : ''
+          }${keepRec.data.photoURL ? ' · Has Photo' : ''}`,
+        },
+        remove: removeRecs.map((r) => ({
+          id: r.id,
+          title: r.data.fullName || 'Unnamed',
+          subtitle: `${r.data.schoolAttended || 'YES INDIA'}${
+            r.data.yearOfGraduation ? ` · Batch ${r.data.yearOfGraduation}` : ''
+          }${r.data.photoURL ? ' · Has Photo' : ''}`,
+        })),
+      });
+    });
+
+    return groups;
+  }, [alumniList]);
+
+  const duplicateCount = useMemo(
+    () => duplicateGroups.reduce((sum, g) => sum + g.remove.length, 0),
+    [duplicateGroups]
+  );
 
   const filteredAlumni = useMemo(() => {
     let result = alumniList;
@@ -162,6 +225,19 @@ function RegistrationsContent() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setIsDuplicatesOpen(true)}
+            className={`h-11 px-4 rounded-xl text-sm ${
+              duplicateCount > 0
+                ? 'border-amber-300 bg-[#FFFBEB] text-[#B45309] hover:bg-amber-100'
+                : 'border-[#E5E7EB] bg-white text-[#1D1E20] hover:bg-[#F3F0FA] hover:text-[#2a1b63]'
+            }`}
+          >
+            <Icon name="filter_none" className="text-[18px] mr-2" />
+            {duplicateCount > 0 ? `Duplicates (${duplicateCount})` : 'Duplicates'}
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -467,6 +543,13 @@ function RegistrationsContent() {
         isOpen={isRestorePhotosOpen}
         onOpenChange={setIsRestorePhotosOpen}
         alumniList={alumniList}
+      />
+      <RemoveDuplicatesDialog
+        isOpen={isDuplicatesOpen}
+        onOpenChange={setIsDuplicatesOpen}
+        entityName="Registrations"
+        groups={duplicateGroups}
+        onDeleteRecord={deleteAlumni}
       />
     </div>
   );

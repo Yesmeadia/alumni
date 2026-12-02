@@ -66,10 +66,6 @@ export default function InstitutionsPage() {
             </CardDescription>
           </div>
           <div className="relative w-full sm:w-72">
-            <Icon
-              name="search"
-              className="text-[18px] text-[#8A8F98] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-            />
             <Input
               type="text"
               value={searchTerm}
@@ -109,18 +105,13 @@ export default function InstitutionsPage() {
                     href={`/dashboard/registrations?school=${encodeURIComponent(school)}`}
                     className="group p-5 rounded-2xl border border-[#E5E7EB] bg-[#FAFBFF] hover:bg-[#F3F0FA] hover:border-[#DDD6F3] transition-all flex items-center justify-between gap-4"
                   >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="h-10 w-10 rounded-xl bg-white border border-[#E5E7EB] text-[#2a1b63] flex items-center justify-center shrink-0">
-                        <Icon name="school" className="text-[20px]" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm text-[#1D1E20] group-hover:text-[#2a1b63] truncate">
-                          {school}
-                        </p>
-                        <p className="text-xs text-[#5F6368] mt-0.5">
-                          {count} {count === 1 ? 'alumnus' : 'alumni'} · {share}% of network
-                        </p>
-                      </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm text-[#1D1E20] group-hover:text-[#2a1b63] leading-snug break-words">
+                        {school}
+                      </p>
+                      <p className="text-xs text-[#5F6368] mt-1">
+                        {count} {count === 1 ? 'alumnus' : 'alumni'} · {share}% of network
+                      </p>
                     </div>
                     <Icon
                       name="chevron_right"

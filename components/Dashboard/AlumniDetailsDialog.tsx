@@ -228,9 +228,9 @@ const AlumniDetailsDialog: React.FC<AlumniDetailsDialogProps> = ({
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-[#5F6368] flex items-center gap-1.5 truncate">
-                  <Icon name="school" className="text-[15px] text-[#2a1b63] shrink-0" />
-                  <span className="truncate">{alumni.schoolAttended || 'YES INDIA Institution'}</span>
+                <p className="text-xs text-[#5F6368] flex items-start gap-1.5 leading-snug">
+                  <Icon name="school" className="text-[15px] text-[#2a1b63] shrink-0 mt-0.5" />
+                  <span className="break-words">{alumni.schoolAttended || 'YES INDIA Institution'}</span>
                 </p>
                 {alumni.photoURL && (
                   <button
